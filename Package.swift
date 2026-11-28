@@ -8,6 +8,8 @@ let package = Package(
     ],
     products: [
         .executable(name: "OpenUsage", targets: ["OpenUsageApp"]),
+        // Swift Build needs a product name distinct from the OpenUsage library target.
+        .executable(name: "OpenUsagePackaged", targets: ["OpenUsageApp"]),
         .executable(name: "openusage-cli", targets: ["OpenUsageCLI"])
     ],
     dependencies: [
