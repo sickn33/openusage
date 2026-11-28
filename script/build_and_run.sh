@@ -21,7 +21,8 @@ set -euo pipefail
 MODE="${1:-run}"
 CONFIG="${CONFIG:-release}"
 
-TARGET_NAME="OpenUsage"                 # SwiftPM target / binary name
+TARGET_NAME="OpenUsage"                 # staged app executable name
+PACKAGE_PRODUCT="OpenUsagePackaged"     # distinct from the OpenUsage library target
 APP_DISPLAY="OpenUsage"                 # user-facing app name
 BUNDLE_ID="${BUNDLE_ID:-com.robinebers.openusage.dev}"
 DEMO_BUNDLE_ID="com.robinebers.openusage.dev.demo"
@@ -61,9 +62,10 @@ if "$DEVELOPMENT_BUILD"; then
   BUILD_ARGS+=(--scratch-path "$ROOT_DIR/.build/development" -Xswiftc -DOPENUSAGE_DEVELOPMENT)
   BUILD_ARTIFACTS="$ROOT_DIR/.build/development/artifacts"
 fi
-swift build "${BUILD_ARGS[@]}"
+swift build "${BUILD_ARGS[@]}" --product "$PACKAGE_PRODUCT"
+swift build "${BUILD_ARGS[@]}" --product openusage-cli
 BUILD_DIR="$(swift build "${BUILD_ARGS[@]}" --show-bin-path)"
-BUILD_BINARY="$BUILD_DIR/$TARGET_NAME"
+BUILD_BINARY="$BUILD_DIR/$PACKAGE_PRODUCT"
 BUILD_CLI_BINARY="$BUILD_DIR/openusage-cli"
 
 if [ ! -x "$BUILD_BINARY" ]; then
