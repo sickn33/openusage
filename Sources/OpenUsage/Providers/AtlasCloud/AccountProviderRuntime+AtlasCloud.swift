@@ -20,7 +20,7 @@ extension AccountProviderRuntime {
         let history = try AtlasCloudUsageMapper.history(usage: usage, costs: costs, days: days, now: asOf)
         let notice = balance == nil ? "This Atlas Cloud key can read model billing. Account balance requires billing permission." : nil
         if balance == nil {
-            AppLog.warn(.plugin("atlascloud"), "\(account.cardID) lacks permission to read the account balance")
+            AppLog.warn(LogTag.plugin("atlascloud"), "\(account.cardID) lacks permission to read the account balance")
         }
         return ProviderUsage(lines: [balance].compactMap { $0 }, notice: notice, history: history)
     }
