@@ -1,0 +1,35 @@
+name: Atlas Cloud macOS Validation
+on:
+  push:
+    branches: [codex/verify-atlas-cloud]
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build
+        run: swift build
+      - name: Verify Atlas Cloud sign-in, refresh, and billing
+        run: swift test --filter 'AtlasCloudProviderTests|ProviderMarksTests|LimitsEnvelopeTests'
+      - name: Run upstream test suite
+        run: swift test
+      - name: Package standalone development build
+        env:
+          CONFIG: debug
+        run: |
+          ./script/build_and_run.sh build
+          codesign --verify --deep --strict --verbose=2 dist/OpenUsage.app
+          test -f dist/OpenUsage.app/Contents/Resources/OpenUsage_OpenUsage.bundle/ProviderIcons/atlascloud.svg ||             find dist/OpenUsage.app/Contents/Resources -name atlascloud.svg | grep -q atlascloud.svg
+          ditto -c -k --keepParent dist/OpenUsage.app "$RUNNER_TEMP/OpenUsage-Atlas-Cloud-macOS.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OpenUsage-Atlas-Cloud-macOS
+          path: ${{ runner.temp }}/OpenUsage-Atlas-Cloud-macOS.zip
+          if-no-files-found: error
+          retention-days: 7
