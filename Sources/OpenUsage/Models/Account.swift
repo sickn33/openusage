@@ -21,6 +21,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case opencodeGo = "opencode"
     case openrouter
     case zai
+    case atlascloud
 
     var displayName: String {
         switch self {
@@ -37,6 +38,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .opencodeGo: "OpenCode"
         case .openrouter: "OpenRouter"
         case .zai: "Z.ai"
+        case .atlascloud: "Atlas Cloud"
         }
     }
 
@@ -62,6 +64,8 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .openrouter: [.init(label: "Status Page", url: URL(string: "https://status.openrouter.ai/")!),
                            .init(label: "Usage Dashboard", url: URL(string: "https://openrouter.ai/activity")!),
                            .init(label: "Credits", url: URL(string: "https://openrouter.ai/settings/credits")!)]
+        case .atlascloud: [.init(label: "Usage Dashboard", url: URL(string: "https://www.atlascloud.ai/console/usage-history")!),
+                           .init(label: "Coding Plan", url: URL(string: "https://www.atlascloud.ai/console/coding-plan")!)]
         case .zai: [.init(label: "Usage Dashboard", url: URL(string: "https://z.ai/manage-apikey/coding-plan/personal/my-plan")!),
                     .init(label: "API Keys", url: URL(string: "https://z.ai/manage-apikey/apikey-list")!)]
         }
@@ -73,6 +77,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .copilot: [.oauth, .organizationToken]
         case .ollama: [.apiKey(keyPage: URL(string: "https://ollama.com/settings/keys")!)]
         case .openrouter: [.apiKey(keyPage: URL(string: "https://openrouter.ai/settings/management-keys")!)]
+        case .atlascloud: [.apiKey(keyPage: URL(string: "https://www.atlascloud.ai/console/api-keys")!)]
         case .zai: [.apiKey(keyPage: URL(string: "https://z.ai/manage-apikey/apikey-list")!)]
         }
     }

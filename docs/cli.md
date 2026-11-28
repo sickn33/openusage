@@ -12,7 +12,7 @@ openusage codex@1a2b3c4d   # one account, by its id
 
 - The argument is an account id (the `providers` key in the output) or a provider kind: `claude`,
   `codex`, `cursor`, `amp`, `antigravity`, `copilot`, `devin`, `grok`, `muse`, `ollama`, `opencode`,
-  `openrouter`, `zai`. Anything else is an error.
+  `openrouter`, `zai`, `atlascloud`. Anything else is an error.
 - `--force` from 0.7.x is accepted and does nothing. The command says so on stderr.
 
 ## Install on `PATH`
@@ -107,8 +107,10 @@ account's right-click menu.
 | OpenCode | `session`, `weekly`, `monthly` |
 | OpenRouter | `balance`, `keyLimit` |
 | Z.ai | `session`, `weekly`, `webSearches`, `rateLimitResets` |
+| Atlas Cloud | `balance` |
 
 - ChatGPT `credits` is `0` when the balance is empty, and absent when ChatGPT reports no balance.
 - Antigravity `argonWeekly` is the Gemini 4 Argon weekly quota, absent when the account has none.
+- Atlas Cloud `balance` is the available account balance in USD when the key has balance access.
 - Charts, subtitles, badges, layout, and spend periods (such as OpenRouter's today, week, and month)
   aren't in the output.

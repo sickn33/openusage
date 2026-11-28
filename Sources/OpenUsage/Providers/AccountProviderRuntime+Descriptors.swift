@@ -167,6 +167,15 @@ extension AccountProviderRuntime {
                 .boundedDollars(key: "budget", provider: provider, title: "Budget", limit: 100),
                 .boundedCount(key: "freeRequests", provider: provider, title: "Free Requests", limit: 50)
             ]
+        case .atlascloud:
+            [
+                .values(key: "balance", provider: provider, title: "Balance", valueWord: "left")
+                    .exportingLimit("balance", kind: .balance, unit: "usd", source: .value(kind: .dollars)),
+                .history(key: "today", provider: provider, .window(.today, .spend, then: .tokens)),
+                .history(key: "yesterday", provider: provider, .window(.yesterday, .spend, then: .tokens)),
+                .history(key: "last30", provider: provider, .window(.lastDays(30), .spend, then: .tokens)),
+                .history(key: "requests", provider: provider, .measure("Requests", .requests, over: .lastDays(30)))
+            ]
         case .zai:
             [
                 .percent(key: "session", provider: provider, title: "Session")

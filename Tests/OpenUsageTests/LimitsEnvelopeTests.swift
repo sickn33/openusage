@@ -283,6 +283,21 @@ final class LimitsEnvelopeTests: XCTestCase {
     }
 
     @MainActor
+    func testAtlasCloudExportsOnlyItsAvailableBalance() throws {
+        let account = Account(kind: .atlascloud, label: "Models")
+        let provider = AccountProviderRuntime.provider(for: account)
+        let descriptors = AccountProviderRuntime.widgetDescriptors(for: account)
+        let snapshot = ProviderSnapshot(provider: provider, plan: nil, lines: [
+            .values(label: "Balance", values: [MetricValue(number: 125.5, kind: .dollars)]),
+            .values(label: "Today", values: [MetricValue(number: 0.24, kind: .dollars)]),
+        ])
+        let balance = try limitResource("balance", of: provider, snapshot: snapshot, descriptors: descriptors)
+        XCTAssertEqual(balance["kind"] as? String, "balance")
+        XCTAssertEqual(balance["unit"] as? String, "usd")
+        XCTAssertEqual(balance["available"] as? Double, 125.5)
+    }
+
+    @MainActor
     func testEveryProviderKindDeclaresTheDocumentedResourceKeys() {
         let actual = Dictionary(uniqueKeysWithValues: ProviderKind.allCases.map { kind in
             let descriptors = AccountProviderRuntime.widgetDescriptors(for: Account(kind: kind, label: kind.displayName))
@@ -301,6 +316,7 @@ final class LimitsEnvelopeTests: XCTestCase {
             "ollama": ["session", "weekly", "monthly", "purchasedCredits"],
             "opencode": ["session", "weekly", "monthly"],
             "openrouter": ["balance", "keyLimit"],
+            "atlascloud": ["balance"],
             "zai": ["session", "weekly", "webSearches", "rateLimitResets"]
         ]
 

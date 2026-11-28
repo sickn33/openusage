@@ -26,6 +26,7 @@ How each provider signs in and what its card shows.
 | OpenCode | Device code (OpenCode Console) | Session, Weekly, Monthly |
 | OpenRouter | Management API key, or a standard API key | Balance, Today, Yesterday, This Week, This Month, Prior 30 Days, Key Limit, Budget, Free Requests |
 | Z.ai | API key | Session, Weekly, Web Searches, Limit Resets |
+| Atlas Cloud | Model API key | Balance, Today, Yesterday, Last 30 Days, Requests |
 
 ## What you grant
 
@@ -245,3 +246,19 @@ report. The account's right-click menu starts with the reason.
 - **Rate limited** and HTTP errors clear on a later refresh. See [Refreshing](refreshing.md).
 - Accounts from a CLIProxyAPI hub have their own messages. See
   [CLIProxyAPI hubs](cliproxyapi.md#when-something-goes-wrong).
+
+## Atlas Cloud
+
+- In Add Account, choose Atlas Cloud and paste a [model API key](https://www.atlascloud.ai/console/api-keys)
+  starting with `apikey-`. OpenUsage saves the key in its Keychain and makes read-only
+  [billing API](https://www.atlascloud.ai/docs/public-api) requests.
+- Balance is the account's available USD balance. Team members without account balance read
+  permission can still see their own model billing when their key permits it.
+- Today, Yesterday, and Last 30 Days use UTC dates. Last 30 Days includes today, and today's
+  figures can be partial. Model breakdowns use Atlas Cloud's model IDs. Spend is reported in USD
+  and token counts appear when Atlas Cloud supplies them.
+- Model history and the 30-day request count use `scope=self`, covering usage attributed to the
+  authenticated user and the keys they own within the selected account.
+- [Coding Plan](https://www.atlascloud.ai/console/coding-plan) credits are separate from the account
+  balance. Atlas Cloud's public billing API does not document live plan allowances, remaining
+  credits, or reset timestamps. The card links to the plan dashboard for those details.
