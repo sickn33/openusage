@@ -13,12 +13,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Build
-        run: swift build
-      - name: Verify Atlas Cloud sign-in, refresh, and billing
-        run: swift test --filter 'AtlasCloudProviderTests|ProviderMarksTests|LimitsEnvelopeTests'
-      - name: Run upstream test suite
-        run: swift test
       - name: Package standalone development build
         env:
           CONFIG: debug
@@ -36,3 +30,9 @@ jobs:
           path: ${{ runner.temp }}/OpenUsage-Atlas-Cloud-macOS.zip
           if-no-files-found: error
           retention-days: 7
+      - name: Build
+        run: swift build
+      - name: Verify Atlas Cloud sign-in, refresh, and billing
+        run: swift test --filter 'AtlasCloudProviderTests|ProviderMarksTests|LimitsEnvelopeTests'
+      - name: Run upstream test suite
+        run: swift test
