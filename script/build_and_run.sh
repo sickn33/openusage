@@ -53,7 +53,9 @@ pkill -f "^$APP_BINARY" >/dev/null 2>&1 || true
 if "$DEVELOPMENT_BUILD"; then pkill -f "^$DEMO_APP_BINARY" >/dev/null 2>&1 || true; fi
 
 echo "==> swift build ($CONFIG)"
-BUILD_ARGS=(-c "$CONFIG")
+# Swift Build generates resource accessors that search Contents/Resources in a packaged app.
+# SwiftPM's legacy builder instead looks beside Contents and in the original build directory.
+BUILD_ARGS=(--build-system swiftbuild -c "$CONFIG")
 BUILD_ARTIFACTS="$ROOT_DIR/.build/artifacts"
 if "$DEVELOPMENT_BUILD"; then
   BUILD_ARGS+=(--scratch-path "$ROOT_DIR/.build/development" -Xswiftc -DOPENUSAGE_DEVELOPMENT)
@@ -82,7 +84,9 @@ chmod +x "$APP_BINARY"
 chmod +x "$CLI_BINARY"
 # The shared module links Sparkle even though the one-shot CLI never initializes the updater. Helpers
 # sit one directory below Contents, so give dyld the same embedded-framework location as the app binary.
-install_name_tool -add_rpath "@executable_path/../Frameworks" "$CLI_BINARY"
+if ! otool -l "$CLI_BINARY" | grep -F "@executable_path/../Frameworks" >/dev/null; then
+  install_name_tool -add_rpath "@executable_path/../Frameworks" "$CLI_BINARY"
+fi
 
 # SwiftPM stamps LC_BUILD_VERSION's `sdk` field with the deployment target (macOS 15), not the real
 # SDK it compiled against. macOS gates the modern Liquid Glass control appearance (pop-up buttons,
