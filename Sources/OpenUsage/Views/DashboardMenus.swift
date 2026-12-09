@@ -8,7 +8,7 @@ enum DashboardCommand: Equatable {
     case editAccount(String)
     case shareScreenshot([String])
     /// Each metric in one step, such as every account's copy of a unified limit.
-    case setPinned([String], Bool)
+    case showInMenuBar([String], Bool)
     case hide([String])
     case unifyAccounts(ProviderKind, Bool)
 }
@@ -26,12 +26,12 @@ enum DashboardMenus {
 
     static func provider(_ family: DashboardFamily) -> Sections {
         let unify = family.accountIDs.count > 1 && ProviderKind.unifiable.contains(family.provider.kind) ? [DashboardMenuItem(
-            title: "Unify Multiple Accounts", command: .unifyAccounts(family.provider.kind, !family.isUnified), isChecked: family.isUnified
+            title: String(localized: "Unify Multiple Accounts"), command: .unifyAccounts(family.provider.kind, !family.isUnified), isChecked: family.isUnified
         )] : []
         return [
-            [DashboardMenuItem(title: "Refresh", command: .refresh(family.accountIDs))],
-            [DashboardMenuItem(title: "Manage Accounts…", command: .manageAccounts)] + unify,
-            [DashboardMenuItem(title: "Share Screenshot", command: .shareScreenshot(family.accounts.map(\.id)))],
+            [DashboardMenuItem(title: String(localized: "Refresh"), command: .refresh(family.accountIDs))],
+            [DashboardMenuItem(title: String(localized: "Manage Accounts…"), command: .manageAccounts)] + unify,
+            [DashboardMenuItem(title: String(localized: "Share Screenshot"), command: .shareScreenshot(family.accounts.map(\.id)))],
             links(family.provider),
         ].filter { !$0.isEmpty }
     }
@@ -40,12 +40,10 @@ enum DashboardMenus {
         provider.links.map { DashboardMenuItem(title: $0.label, command: .open($0.url)) }
     }
 
-    static func metric(_ metricIDs: [String], pinned: Bool) -> [DashboardMenuItem] {
+    static func metric(_ metricIDs: [String], inMenuBar: Bool) -> [DashboardMenuItem] {
         [
-            pinned
-                ? DashboardMenuItem(title: "Unpin", command: .setPinned(metricIDs, false), systemImage: "pin.slash")
-                : DashboardMenuItem(title: "Pin", command: .setPinned(metricIDs, true), systemImage: "pin"),
-            DashboardMenuItem(title: "Hide", command: .hide(metricIDs), systemImage: "eye.slash"),
+            DashboardMenuItem(title: String(localized: "Show in Menu Bar"), command: .showInMenuBar(metricIDs, !inMenuBar), isChecked: inMenuBar),
+            DashboardMenuItem(title: String(localized: "Hide"), command: .hide(metricIDs), systemImage: "eye.slash"),
         ]
     }
 
@@ -53,12 +51,12 @@ enum DashboardMenus {
         [
             status.map { [DashboardMenuItem(title: $0)] } ?? [],
             [
-                DashboardMenuItem(title: "Refresh", command: .refresh([account.id])),
-                DashboardMenuItem(title: "Rename", command: .rename(account.id)),
-                DashboardMenuItem(title: "Edit Account…", command: .editAccount(account.id)),
+                DashboardMenuItem(title: String(localized: "Refresh"), command: .refresh([account.id])),
+                DashboardMenuItem(title: String(localized: "Rename"), command: .rename(account.id)),
+                DashboardMenuItem(title: String(localized: "Edit Account…"), command: .editAccount(account.id)),
             ],
-            [DashboardMenuItem(title: "Share Screenshot", command: .shareScreenshot([account.id]))],
-            account.provider.organizationBillingPage.map { [DashboardMenuItem(title: "Organization Billing", command: .open($0))] } ?? [],
+            [DashboardMenuItem(title: String(localized: "Share Screenshot"), command: .shareScreenshot([account.id]))],
+            account.provider.organizationBillingPage.map { [DashboardMenuItem(title: String(localized: "Organization Billing"), command: .open($0))] } ?? [],
         ].filter { !$0.isEmpty }
     }
 }

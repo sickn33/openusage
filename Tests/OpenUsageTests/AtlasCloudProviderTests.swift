@@ -21,7 +21,7 @@ final class AtlasCloudProviderTests: XCTestCase {
     func testNativeSignInRefreshAndDashboardKeepAtlasSeparateFromChatGPT() async throws {
         let vault = InMemoryCredentialVault()
         let store = AccountStore(defaults: isolatedDefaults(), vault: vault)
-        let codex = store.add(kind: .codex, label: "Personal", credential: .oauth(OAuthTokens(accessToken: "fixture")))
+        let codex = try store.add(kind: .codex, label: "Personal", credential: .oauth(OAuthTokens(accessToken: "fixture")))
         let http = RoutingHTTPClient(handler: Self.billing)
         let flow = AddAccountFlow(store: store, openURL: { _ in }) { kind, _, _, _ in
             APIKeyLogin(kind: kind, http: http)
@@ -56,10 +56,10 @@ final class AtlasCloudProviderTests: XCTestCase {
         XCTAssertEqual(history.totals[.requests], 13)
         XCTAssertEqual(history.models(by: .cost).map(\.name), ["deepseek-ai/deepseek", "example/image"])
 
-        let codexProvider = AccountProviderRuntime.provider(for: codex)
+        let codexProvider = codex.provider
         let codexRuntime = StubRuntime(
             provider: codexProvider,
-            descriptors: AccountProviderRuntime.widgetDescriptors(for: codex),
+            descriptors: codexProvider.widgetDescriptors,
             snapshot: ProviderSnapshot(provider: codexProvider, plan: nil, lines: [.percent("Session", 15)])
         )
         let runtimes: [any ProviderRuntime] = [codexRuntime, runtime]
@@ -68,13 +68,11 @@ final class AtlasCloudProviderTests: XCTestCase {
         await dashboard.refreshAll()
         XCTAssertEqual(dashboard.accounts(in: layout.displayGroups).map(\.provider.kind), [.codex, .atlascloud])
         let balance = try XCTUnwrap(runtime.widgetDescriptors.first { $0.key == "balance" })
-        XCTAssertTrue(layout.setMetric(balance.id, pinned: true))
         XCTAssertEqual(dashboard.data(for: balance).values.first?.number, 125.5)
-        let board = dashboard.priorityBoard(in: layout.displayGroups, pinned: layout.state.priorityPinIDs, now: now)
-        XCTAssertEqual(board.pinned.map(\.line.descriptor.kindScopedKey), ["atlascloud.balance"])
-        let menuBar = MenuBarContentBuilder.build(board: board, limit: .upToOne, alwaysShows: true)
-        XCTAssertEqual(menuBar.items.first?.provider.kind, .atlascloud)
-        XCTAssertEqual(menuBar.items.first?.value, "$126")
+        let readings = dashboard.menuBarItems(using: layout, now: now)
+        let atlasReading = try XCTUnwrap(readings.first { $0.provider.kind == .atlascloud })
+        XCTAssertEqual(atlasReading.id, balance.id)
+        XCTAssertEqual(atlasReading.value, "$126")
 
         XCTAssertTrue(http.requests.allSatisfy {
             $0.url.host() == "api.atlascloud.ai" && $0.method == "GET" && $0.headers["Authorization"] == "Bearer apikey-fixture"

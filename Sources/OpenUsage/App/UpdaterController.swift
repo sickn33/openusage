@@ -78,10 +78,6 @@ final class UpdaterController: NSObject, SPUUpdaterDelegate, SPUStandardUserDriv
         }
     }
 
-    func dismissAvailableUpdate() {
-        availableUpdateVersion = nil
-    }
-
     /// The app runs as an accessory (no Dock icon), so Sparkle's update window would open behind
     /// everything and without focus. Become a regular app while the update UI is on screen.
     /// `NSApplication.activate()` is unreliable when another app is active (sparkle-project/Sparkle#2889),
@@ -111,7 +107,7 @@ final class UpdaterController: NSObject, SPUUpdaterDelegate, SPUStandardUserDriv
         } else if code == Int(SUError.installationCanceledError.rawValue) {
             AppLog.info(.updates, "check finished (channel=\(channel), user canceled)")
         } else {
-            AppLog.warn(.updates, "check/download failed: \(error.localizedDescription)")
+            AppLog.warn(.updates, "check/download failed: \(error.logDescription)")
         }
     }
 

@@ -18,7 +18,8 @@ extension AccountProviderRuntime {
         async let costsRead = client.modelCosts(from: start, until: end)
         let (balance, usage, costs) = try await (balanceRead, usageRead, costsRead)
         let history = try AtlasCloudUsageMapper.history(usage: usage, costs: costs, days: days, now: asOf)
-        let notice = balance == nil ? "This Atlas Cloud key can read model billing. Account balance requires billing permission." : nil
+        let restrictedBalance: LocalizedStringResource = "This Atlas Cloud key can read model billing. Account balance requires billing permission."
+        let notice = balance == nil ? restrictedBalance.english : nil
         if balance == nil {
             AppLog.warn(LogTag.plugin("atlascloud"), "\(account.cardID) lacks permission to read the account balance")
         }

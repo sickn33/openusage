@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DashboardView: View {
     /// Settings is expensive to mount because each menu picker creates an `NSPopUpButton`. Keep its
-    /// view tree alive after the first visit so later screen switches don't rebuild those controls.
+    /// view tree alive until the panel closes so later screen switches don't rebuild those controls.
     @State private var hasVisitedSettings = false
     @Environment(AppContainer.self) private var container
     @Environment(LayoutStore.self) private var layout
@@ -15,7 +15,7 @@ struct DashboardView: View {
     @State private var animatedHeight: CGFloat = 0
     @State private var slideStartHeight: CGFloat = 0
     @State private var didEstablishHeight = false
-    @State private var measuredIdeal = MeasuredPanelHeights()
+    @State private var measuredIdeal: [PanelPage: CGFloat] = [:]
     @State private var isOpening = false
     /// The `popover.screenSlideID` the panel opened on. A screen chosen while the panel was closed, like
     /// Settings from the status item's menu, slides as the panel opens and keeps the opening window.
@@ -28,7 +28,6 @@ struct DashboardView: View {
     /// the outgoing screen on the slide's first frame and leave it fading in place over the incoming one.
     @State private var settledSlideID = 0
     @State private var dashboardScrollPosition = ScrollPosition(edge: .top)
-    private static let reorderSpace = "popoverReorderSpace"
 
     var body: some View {
         @Bindable var popover = popover
@@ -42,7 +41,7 @@ struct DashboardView: View {
                     ReorderLiftPreview(lift: reorderLift)
                 }
             }
-            .coordinateSpace(name: Self.reorderSpace)
+            .coordinateSpace(name: ReorderSpace.name)
             .environment(\.concealsAccountNames, container.hideFromScreenShare.isConcealing)
             .sheet(isPresented: $popover.isAddingAccount, onDismiss: { popover.signingInAgainProviderID = nil }) {
                 AddAccountSheet(flow: AddAccountFlow(
@@ -58,7 +57,7 @@ struct DashboardView: View {
                     case .escape:
                         return popover.back()
                     case .return:
-                        guard popover.screen == .dashboard else { return popover.back() }
+                        guard popover.screen == .dashboard, !popover.isCustomizingMenuBar else { return popover.back() }
                         popover.toggle(.accounts)
                     case .settings:
                         popover.toggle(.settings)
@@ -89,6 +88,7 @@ struct DashboardView: View {
                 if screen == .settings { hasVisitedSettings = true }
                 if screen == .accounts { Task { await container.hubs.syncDue(maxAge: 60) } }
             }
+            .onChange(of: popover.isCustomizingMenuBar) { reorderLift = nil }
             .onChange(of: popover.customizeProviderID) { reorderLift = nil }
             .onChange(of: popover.accountsPage) { slideHeightWithPage() }
             // Each screen switch: pin to the outgoing screen for one render, then slide to the incoming
@@ -114,13 +114,13 @@ struct DashboardView: View {
                     withAnimation(Motion.navigation, completionCriteria: .removed) {
                         slideProgress = 1
                     } completion: {
-                        settledSlideID = id
+                        if popover.screenSlideID == id { settledSlideID = id }
                     }
                 }
             }
             // A page measures again as it lays out, and the first report of a page the slide mounts comes
             // before its bars are inset. Each report only moves where the panel is headed.
-            .onChange(of: measuredIdeal[popover.screen, popover.dashboardTab]) { _, _ in
+            .onChange(of: measuredIdeal[PanelPage(popover.screen, tab: popover.dashboardTab)]) { _, _ in
                 guard let target = heightTarget(for: popover.screen) else { return }
                 setHeightTarget(target, immediately: isOpening)
             }
@@ -169,6 +169,9 @@ struct DashboardView: View {
     private func resetTransientState() {
         container.renaming.commit()
         popover.reset()
+        // A mounted grouped Form leaks a SwiftUI observation on every refresh: https://github.com/robinebers/openusage/issues/1745
+        hasVisitedSettings = false
+        settledSlideID = popover.screenSlideID
         reorderLift = nil
         animatedHeight = 0
         didEstablishHeight = false
@@ -182,14 +185,17 @@ struct DashboardView: View {
     /// A pure offset never touches opacity, so the glass keeps sampling the live popover backdrop. The
     /// pages are a `ForEach` keyed by screen, so the incoming page keeps its identity (and scroll
     /// position) when the slide collapses back to one page. Settings lives in a sibling overlay after
-    /// its first visit so its expensive native controls survive navigation; an empty pager slot keeps
-    /// its slide geometry unchanged. `.animation(nil, value:)` stops the
+    /// its first visit until the panel closes, so its expensive native controls survive navigation; an
+    /// empty pager slot keeps its slide geometry unchanged. `.animation(nil, value:)` stops the
     /// one-frame structural re-layout at the start of a switch from inheriting the footer buttons'
     /// mode-switch animation — only `slideProgress` animates the offset.
     private var modeBody: some View {
         let pages = slidePages
         let pagerOffset = slideOffset(pages)
         let keepSettings = isSettingsKeptAlive
+        // Settings rides its pager slot during a slide and parks off screen otherwise.
+        let settingsOffset = pages.firstIndex(of: .settings).map { CGFloat($0) * PanelMetrics.width + pagerOffset }
+            ?? PanelMetrics.width * 2
         return ZStack(alignment: .topLeading) {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(pages, id: \.self) { screen in
@@ -202,14 +208,10 @@ struct DashboardView: View {
             .offset(x: pagerOffset)
 
             if keepSettings {
-                screenView(.settings, includeChrome: Self.settingsChromeIsVisible(pages: pages))
+                screenView(.settings, includeChrome: pages.contains(.settings))
                     .frame(width: PanelMetrics.width)
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .offset(x: Self.settingsOverlayOffset(
-                        pages: pages,
-                        slideOffset: pagerOffset,
-                        pageWidth: PanelMetrics.width
-                    ))
+                    .offset(x: settingsOffset)
                     .allowsHitTesting(popover.screen == .settings)
                     .accessibilityHidden(popover.screen != .settings)
             }
@@ -232,37 +234,8 @@ struct DashboardView: View {
         }
     }
 
-    static func settingsOverlayOffset(
-        pages: [PopoverScreen],
-        slideOffset: CGFloat,
-        pageWidth: CGFloat
-    ) -> CGFloat {
-        if let index = pages.firstIndex(of: .settings) {
-            return CGFloat(index) * pageWidth + slideOffset
-        }
-        return pageWidth * 2
-    }
-
-    static func settingsChromeIsVisible(pages: [PopoverScreen]) -> Bool {
-        pages.contains(.settings)
-    }
-
     private var isSliding: Bool {
-        Self.screenTransitionIsActive(
-            reduceAnimations: reduceAnimations,
-            screenSlideID: popover.screenSlideID,
-            settledSlideID: settledSlideID
-        )
-    }
-
-    static func screenTransitionIsActive(
-        reduceAnimations: Bool,
-        screenSlideID: Int,
-        settledSlideID: Int
-    ) -> Bool {
-        !reduceAnimations
-            && screenSlideID != 0
-            && screenSlideID != settledSlideID
+        !reduceAnimations && popover.screenSlideID != 0 && popover.screenSlideID != settledSlideID
     }
 
     private var slidePages: [PopoverScreen] {
@@ -286,7 +259,7 @@ struct DashboardView: View {
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
             } action: { _, height in
-                if includeChrome, height > 0 { measuredIdeal[screen, popover.dashboardTab] = height }
+                if includeChrome, height > 0 { measuredIdeal[PanelPage(screen, tab: popover.dashboardTab)] = height }
             }
             .panelBars {
                 if includeChrome {
@@ -309,24 +282,16 @@ struct DashboardView: View {
     }
 
     private func heightTarget(for screen: PopoverScreen) -> CGFloat? {
-        measuredIdeal[screen, popover.dashboardTab].map { MenuBarPopover.clampHeight?($0) ?? $0 }
+        measuredIdeal[PanelPage(screen, tab: popover.dashboardTab)].map { MenuBarPopover.clampHeight?($0) ?? $0 }
     }
 
     @ViewBuilder
     private func scrollBody(for screen: PopoverScreen) -> some View {
         switch screen {
         case .dashboard:
-            DashboardContentView(
-                reorderSpaceName: Self.reorderSpace,
-                reorderLift: $reorderLift,
-                scrollPosition: $dashboardScrollPosition
-            )
+            DashboardContentView(reorderLift: $reorderLift, scrollPosition: $dashboardScrollPosition)
         case .accounts:
-            AccountsView(
-                reorderSpaceName: Self.reorderSpace,
-                reorderLift: $reorderLift,
-                pageAnimation: pageAnimation
-            )
+            AccountsView(reorderLift: $reorderLift, pageAnimation: pageAnimation)
         case .settings:
             SettingsScreen()
         }
