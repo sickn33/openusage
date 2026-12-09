@@ -143,7 +143,7 @@ final class PriorityBoardTests: XCTestCase {
                 if descriptor.balance(in: data) != nil { balances.append(descriptor.kindScopedKey) }
             }
         }
-        XCTAssertEqual(balances.sorted(), ["amp.credits", "codex.credits", "cursor.credits", "devin.extra", "ollama.purchasedCredits", "openrouter.balance"])
+        XCTAssertEqual(balances.sorted(), ["amp.credits", "atlascloud.balance", "codex.credits", "cursor.credits", "devin.extra", "ollama.purchasedCredits", "openrouter.balance"])
     }
 
     func testAnOpenBalanceAtZeroIsUsedUpAndShowsItsAmountInsteadOfATime() throws {
