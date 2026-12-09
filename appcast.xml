@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>OpenUsage with Atlas Cloud</title>
+    <item>
+      <title>OpenUsage 0.8.2-beta.4 with Atlas Cloud</title>
+      <pubDate>Wed, 09 Dec 2026 09:34:15 GMT</pubDate>
+      <sparkle:version>2001.1</sparkle:version>
+      <sparkle:shortVersionString>0.8.2-beta.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description>Based on upstream OpenUsage v0.8.2-beta.4. Includes Atlas Cloud and the Settings packaging fix.</description>
+      <sparkle:channel>beta</sparkle:channel>
+      <enclosure url="https://github.com/sickn33/openusage/releases/download/atlas-v0.8.2-beta.4-2001.1/OpenUsage-Atlas-Cloud-macOS.zip" type="application/octet-stream" length="15030477" sparkle:edSignature="F7epbdq0F39U5QFkElOJmWxmAjTX9WKYN414xAw9T6iysWkgqYC/a9CeXpGaxCyzPiXirsfsg+WqryUZLlQYAw=="></enclosure>
+    </item>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: +BkYd8iMIMlHtER8YpEzUeVXg/LmMPFZ2bsdXhMJdYqKi8tJYF9Sc3hhsVANEdgt1/svhchKRdpE4GpZUgV7DA==
+length: 1277
+-->
