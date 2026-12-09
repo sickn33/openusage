@@ -11,6 +11,9 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 (cd "$source" && CONFIG=debug ./script/build_and_run.sh build)
 app="$source/dist/OpenUsage.app"
 resources="$app/Contents/Resources"
+for executable in "$app/Contents/MacOS/OpenUsage" "$app/Contents/Helpers/openusage"; do
+  [[ "$(lipo -archs "$executable")" == arm64 ]] || { echo "Expected an arm64 executable: $executable" >&2; exit 1; }
+done
 test -n "$(find "$resources" -name atlascloud.svg -print -quit)"
 test -d "$resources/KeyboardShortcuts_KeyboardShortcuts.bundle"
 test -d "$resources/zh-Hans.lproj"

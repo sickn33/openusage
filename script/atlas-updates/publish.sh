@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+[[ "$(uname -m)" == arm64 ]] || { echo "Expected an Apple Silicon signing runner." >&2; exit 1; }
 sparkle_private_key="$ATLAS_SPARKLE_PRIVATE_KEY"
 unset ATLAS_SPARKLE_PRIVATE_KEY
 
