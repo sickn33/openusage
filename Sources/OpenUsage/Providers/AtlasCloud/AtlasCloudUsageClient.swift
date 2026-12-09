@@ -62,6 +62,6 @@ struct AtlasCloudUsageClient: Sendable {
             url.percentEncodedQuery = url.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
         }
         guard let requestURL = url.url else { throw ProviderError.invalidResponse }
-        return try await LoginHTTP.get(requestURL, bearerToken: apiKey, using: http, headers: ["Accept": "application/json"])
+        return try await http.get(requestURL, bearer: apiKey, headers: ["Accept": "application/json"])
     }
 }
