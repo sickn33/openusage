@@ -27,9 +27,22 @@ upstream="$(git -C "$source" rev-parse 'FETCH_HEAD^{commit}')"
 
 # A failed merge stops here before any published branch or feed can change.
 if ! git -C "$source" merge-base --is-ancestor "$upstream" "$base"; then
+  if ! git -C "$source" -c user.name="github-actions[bot]" \
+    -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+    -c core.hooksPath=/dev/null merge --no-ff --no-commit "$upstream"; then
+    git -C "$source" rev-parse --verify MERGE_HEAD >/dev/null
+  fi
+  # The fork manages its workflows separately. The publishing token cannot update this directory.
+  if ! git -C "$source" diff --quiet "$base" -- .github/workflows; then
+    git -C "$source" restore --source="$base" --staged --worktree -- .github/workflows
+  fi
+  if [[ -n "$(git -C "$source" diff --name-only --diff-filter=U)" ]]; then
+    git -C "$source" status --short
+    exit 1
+  fi
   git -C "$source" -c user.name="github-actions[bot]" \
     -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    -c core.hooksPath=/dev/null merge --no-ff -m "Merge upstream OpenUsage $tag for Atlas Cloud" "$upstream"
+    -c core.hooksPath=/dev/null commit -m "Merge upstream OpenUsage $tag for Atlas Cloud"
 fi
 candidate="$(git -C "$source" rev-parse HEAD)"
 build="$((2000 + GITHUB_RUN_NUMBER)).$GITHUB_RUN_ATTEMPT"

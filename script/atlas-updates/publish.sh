@@ -47,6 +47,7 @@ unset sparkle_private_key
 # A concurrent change to the fork must be included in a new validation run.
 current="$(git -C "$source" ls-remote origin refs/heads/atlas-cloud-provider | cut -f1)"
 [[ "$current" == "$base" || "$current" == "$candidate" ]]
+git -C "$source" diff --exit-code "$base" "$candidate" -- .github/workflows
 gh auth setup-git
 if [[ "$current" != "$candidate" ]]; then
   git -C "$source" push origin "$candidate:refs/heads/atlas-cloud-provider"
