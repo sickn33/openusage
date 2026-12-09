@@ -19,7 +19,9 @@ jobs:
         run: |
           ./script/build_and_run.sh build
           codesign --verify --deep --strict --verbose=2 dist/OpenUsage.app
-          test -f dist/OpenUsage.app/Contents/Resources/OpenUsage_OpenUsage.bundle/ProviderIcons/atlascloud.svg ||             find dist/OpenUsage.app/Contents/Resources -name atlascloud.svg | grep -q atlascloud.svg
+          resources=dist/OpenUsage.app/Contents/Resources
+          test -n "$(find "$resources" -name atlascloud.svg -print -quit)"
+          test -d "$resources/zh-Hans.lproj"
           test -d dist/OpenUsage.app/Contents/Resources/KeyboardShortcuts_KeyboardShortcuts.bundle
           strings dist/OpenUsage.app/Contents/MacOS/OpenUsage > "$RUNNER_TEMP/openusage-binary-strings"
           grep -F 'unable to find bundle named KeyboardShortcuts_KeyboardShortcuts' "$RUNNER_TEMP/openusage-binary-strings"
@@ -30,9 +32,10 @@ jobs:
           path: ${{ runner.temp }}/OpenUsage-Atlas-Cloud-macOS.zip
           if-no-files-found: error
           retention-days: 7
-      - name: Build
-        run: swift build
-      - name: Verify Atlas Cloud sign-in, refresh, and billing
-        run: swift test --filter 'AtlasCloudProviderTests|ProviderMarksTests|LimitsEnvelopeTests'
-      - name: Run upstream test suite
-        run: swift test
+      - name: Run tests and extract localization keys
+        run: |
+          strings_dir="$RUNNER_TEMP/stringsdata"
+          mkdir -p "$strings_dir"
+          swift test -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$strings_dir"
+      - name: Check translations
+        run: script/sync_strings.sh --check --stringsdata "$RUNNER_TEMP/stringsdata"
