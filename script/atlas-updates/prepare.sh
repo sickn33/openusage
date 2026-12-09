@@ -38,7 +38,8 @@ feed_ref="$(git -C "$source" ls-remote origin refs/heads/atlas-updates)"
 if [[ -n "$feed_ref" ]]; then
   git -C "$source" fetch --quiet origin refs/heads/atlas-updates
   previous="$(git -C "$source" show FETCH_HEAD:release.json)"
-  if jq -e --arg sha "$candidate" --arg tag "$tag" '.commit == $sha and .upstream == $tag' <<< "$previous" >/dev/null; then
+  if [[ "${ATLAS_REBUILD:-false}" != "true" ]] &&
+    jq -e --arg sha "$candidate" --arg tag "$tag" '.commit == $sha and .upstream == $tag' <<< "$previous" >/dev/null; then
     echo "$tag is already published at $candidate."
     echo 'needed=false' >> "$GITHUB_OUTPUT"
     exit 0

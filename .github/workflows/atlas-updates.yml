@@ -1,6 +1,11 @@
 name: Atlas Cloud updates
 on:
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Build again from the same source
+        type: boolean
+        default: false
   schedule:
     - cron: '37 5 * * *'
 
@@ -29,6 +34,7 @@ jobs:
       - id: candidate
         env:
           GH_TOKEN: ${{ github.token }}
+          ATLAS_REBUILD: ${{ inputs.rebuild }}
         run: script/atlas-updates/prepare.sh
       - if: steps.candidate.outputs.needed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -41,7 +47,7 @@ jobs:
   test:
     needs: prepare
     if: needs.prepare.outputs.needed == 'true'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -90,7 +96,7 @@ jobs:
 
   publish:
     needs: [test, package]
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 10
     permissions:
       contents: write
