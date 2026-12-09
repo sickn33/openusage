@@ -62,11 +62,12 @@ struct DashboardMetricRow: View {
         if let account {
             Text(model.label)
                 .lineLimit(1)
-                .truncationMode(account.isNamedByEmail ? .middle : .tail)
-                .concealingAccountName(of: account)
+                .accountNameStyle(of: account)
         } else {
             Text(model.label)
                 .lineLimit(1)
+                .allowsTightening(true)
+                .minimumScaleFactor(0.75)
         }
     }
 
@@ -82,8 +83,8 @@ struct DashboardMetricRow: View {
     static func expiryAccessibilityValue(_ severity: WidgetData.MeterSeverity) -> String? {
         switch severity {
         case .normal: nil
-        case .warning: "a reset expires within 7 days"
-        case .critical: "a reset expires within 48 hours"
+        case .warning: String(localized: "a reset expires within 7 days")
+        case .critical: String(localized: "a reset expires within 48 hours")
         }
     }
 

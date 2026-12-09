@@ -33,7 +33,7 @@ final class LoopbackCallbackServer: @unchecked Sendable {
                 case .ready:
                     listener.stateUpdateHandler = nil
                     guard let port = listener.port?.rawValue else {
-                        continuation.resume(throwing: LoginError.listenerFailed("No local port was assigned."))
+                        continuation.resume(throwing: LoginError.listenerFailed(String(localized: "No local port was assigned.")))
                         return
                     }
                     server.redirectURI = "http://\(redirectHost):\(port)\(path)"
@@ -50,16 +50,21 @@ final class LoopbackCallbackServer: @unchecked Sendable {
         return server
     }
 
+    /// The code the browser's callback brings; cancelling the wait stops the server.
     func waitForCode() async throws -> String {
-        try await withCheckedThrowingContinuation { continuation in
-            lock.lock()
-            if let result {
-                lock.unlock()
-                continuation.resume(with: result)
-            } else {
-                self.continuation = continuation
-                lock.unlock()
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                lock.lock()
+                if let result {
+                    lock.unlock()
+                    continuation.resume(with: result)
+                } else {
+                    self.continuation = continuation
+                    lock.unlock()
+                }
             }
+        } onCancel: {
+            cancel()
         }
     }
 
@@ -84,7 +89,7 @@ final class LoopbackCallbackServer: @unchecked Sendable {
             } else if error == nil, !isComplete, buffered.count < Self.headerLimit {
                 self.receive(connection, buffered: buffered)
             } else {
-                self.reply(connection, status: 400, body: "Sign-in failed.", result: .failure(LoginError.invalidCallback))
+                self.reply(connection, status: 400, body: String(localized: "Sign-in failed."), result: .failure(LoginError.invalidCallback))
             }
         }
     }
@@ -96,28 +101,28 @@ final class LoopbackCallbackServer: @unchecked Sendable {
         guard let line = request.components(separatedBy: "\r\n").first,
               let target = line.split(separator: " ").dropFirst().first,
               line.hasPrefix("GET ") else {
-            reply(connection, status: 405, body: "Only GET is supported.")
+            reply(connection, status: 405, body: String(localized: "Only GET is supported."))
             return
         }
         guard let url = URL(string: "http://localhost\(target)"), url.path == path else {
-            reply(connection, status: 404, body: "Sign-in callback not found.")
+            reply(connection, status: 404, body: String(localized: "Sign-in callback not found."))
             return
         }
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let value = { (name: String) in query.first { $0.name == name }?.value }
         guard value("state") == state else {
-            reply(connection, status: 400, body: "Sign-in state did not match.")
+            reply(connection, status: 400, body: String(localized: "Sign-in state did not match."))
             return
         }
         if let error = value("error") {
-            reply(connection, status: 400, body: "Sign-in failed.", result: .failure(LoginError.authorizationFailed(error)))
+            reply(connection, status: 400, body: String(localized: "Sign-in failed."), result: .failure(LoginError.authorizationFailed(error)))
             return
         }
         guard let code = value("code"), !code.isEmpty else {
-            reply(connection, status: 400, body: "Authorization code was missing.", result: .failure(LoginError.invalidCallback))
+            reply(connection, status: 400, body: String(localized: "Authorization code was missing."), result: .failure(LoginError.invalidCallback))
             return
         }
-        reply(connection, status: 200, body: "Sign-in complete. You may close this page.", result: .success(code))
+        reply(connection, status: 200, body: String(localized: "Sign-in complete. You may close this page."), result: .success(code))
     }
 
     private func reply(_ connection: NWConnection, status: Int, body: String, result: Result<String, Error>? = nil) {
