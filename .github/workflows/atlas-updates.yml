@@ -1,0 +1,117 @@
+name: Atlas Cloud updates
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 5 * * *'
+
+concurrency:
+  group: atlas-cloud-updates
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    if: github.repository == 'sickn33/openusage' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ATLAS_UPDATES_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.candidate.outputs.needed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: script/atlas-updates/prepare.sh
+      - if: steps.candidate.outputs.needed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: atlas-candidate
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    needs: prepare
+    if: needs.prepare.outputs.needed == 'true'
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: atlas-candidate
+          path: ${{ runner.temp }}/candidate
+      - name: Test the merged source and check Atlas Cloud coverage
+        run: |
+          script/atlas-updates/checkout-candidate.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/source"
+          cd "$RUNNER_TEMP/source"
+          mkdir -p "$RUNNER_TEMP/stringsdata"
+          swift test -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path \
+            -Xswiftc "$RUNNER_TEMP/stringsdata" | tee "$RUNNER_TEMP/tests.log"
+          grep -E "Test Suite 'AtlasCloudProviderTests' passed" "$RUNNER_TEMP/tests.log"
+          grep -E "testAtlasCloudExportsOnlyItsAvailableBalance.*passed" "$RUNNER_TEMP/tests.log"
+          script/sync_strings.sh --check --stringsdata "$RUNNER_TEMP/stringsdata"
+
+  package:
+    needs: prepare
+    if: needs.prepare.outputs.needed == 'true'
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: atlas-candidate
+          path: ${{ runner.temp }}/candidate
+      - name: Package the signed app bundle
+        env:
+          ATLAS_SPARKLE_PUBLIC_KEY: ${{ vars.ATLAS_SPARKLE_PUBLIC_KEY }}
+        run: |
+          script/atlas-updates/checkout-candidate.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/source"
+          script/atlas-updates/package.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/source" "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: atlas-package
+          path: ${{ runner.temp }}/OpenUsage-Atlas-Cloud-macOS.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [test, package]
+    runs-on: macos-26
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: atlas-candidate
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: atlas-package
+          path: ${{ runner.temp }}/package
+      - name: Resolve verified commit
+        run: script/atlas-updates/checkout-candidate.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/source"
+      - name: Sign and publish the update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATLAS_SPARKLE_PRIVATE_KEY: ${{ secrets.ATLAS_SPARKLE_PRIVATE_KEY }}
+        run: |
+          script/atlas-updates/publish.sh "$RUNNER_TEMP/candidate" \
+            "$RUNNER_TEMP/package/OpenUsage-Atlas-Cloud-macOS.zip" "$RUNNER_TEMP/source"
