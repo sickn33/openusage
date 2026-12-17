@@ -248,6 +248,7 @@ enum ProviderLoginCatalog {
     static func login(for kind: ProviderKind, method: ProviderAuthMethod, organization: String, domain: GitHubDomain) -> any ProviderLogin {
         if method == .organizationToken { return APIKeyLogin(kind: .copilot, organization: organization) }
         return switch kind {
+        case .neon: NeonLogin(organization: organization)
         case .claude: ClaudeLogin()
         case .codex: CodexLogin()
         case .cursor: CursorLogin()

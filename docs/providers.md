@@ -22,6 +22,7 @@ How each provider signs in and what its card shows.
 | OpenCode | Device code (OpenCode Console) or Go API key | Session, Weekly, Monthly |
 | OpenRouter | Management API key, or a standard API key | Balance, Today, Yesterday, This Week, This Month, Prior 30 Days, Key Limit, Budget, Free Requests |
 | Z.ai | API key | Session, Weekly, Web Searches, Limit Resets |
+| Neon AI Gateway | Neon CLI profile and organization ID | Balance |
 | bf16.ai | API key | Balance |
 | Atlas Cloud | Model API key | Balance, Today, Yesterday, Last 30 Days, Requests |
 
@@ -251,6 +252,27 @@ report. The account's right-click menu starts with the reason.
 - **Rate limited** and HTTP errors clear on a later refresh. See [Refreshing](refreshing.md).
 - Accounts from a CLIProxyAPI hub have their own messages. See
   [CLIProxyAPI hubs](cliproxyapi.md#when-something-goes-wrong).
+
+## Neon AI Gateway
+
+Balance is the organization's [prepaid AI Gateway credit](https://neon.com/docs/ai-gateway/prepaid-credits)
+in USD. Platform credits are separate. The CLI calls the console billing route
+`/organizations/{org_id}/billing/aigw_credits/balance`, which is outside the public OpenAPI
+schema and may change. It reads `balance_cents` without making an inference request.
+
+Install Node with Homebrew, then set up a dedicated [Neon CLI](https://neon.com/docs/cli/login)
+profile with billing access. The CLI owns its OAuth session in the macOS Keychain.
+
+```sh
+root="$HOME/.local/share/openusage-neon"
+npm install --prefix "$root" --ignore-scripts neon@9.19.3
+"$root/node_modules/.bin/neon" login --keyring --profile openusage --config-dir "$root/config"
+```
+
+Choose Neon AI Gateway in Add Account and enter the organization ID beginning with `org-`
+from the console billing URL. Repeat the login command if the profile expires. Removing the
+account stops refreshes and leaves the CLI profile available for other organizations.
+Use the CLI's logout command with the same profile and config directory to revoke local access.
 
 ## bf16.ai
 

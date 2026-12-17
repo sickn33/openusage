@@ -98,7 +98,7 @@ final class AccountStore {
         var account = newAccount(kind: kind, label: label, organization: organization, domain: domain)
         if case .antigravity(let profile) = credential {
             account.antigravityProfile = profile
-        } else {
+        } else if kind != .neon {
             do {
                 try credentialVault.save(credential, for: account.id)
             } catch {
@@ -150,6 +150,7 @@ final class AccountStore {
     }
 
     private func removeSignIn(for account: Account) throws {
+        if account.kind == .neon { return }
         if let profile = account.antigravityProfile {
             try removeProfile(profile.id)
         } else {
@@ -171,6 +172,7 @@ final class AccountStore {
     }
 
     func credential(for id: UUID) throws -> AccountCredential? {
+        if accounts.contains(where: { $0.id == id && $0.kind == .neon }) { return .neonCLI }
         if let account = accounts.first(where: { $0.id == id }), account.kind == .antigravity {
             return account.antigravityProfile.map(AccountCredential.antigravity)
         }

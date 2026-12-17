@@ -28,7 +28,10 @@ struct Provider: Identifiable, Hashable {
     var links: [ProviderLink] { kind.links }
 
     var organizationBillingPage: URL? {
-        organization.map { URL(string: "https://github.com/organizations")!.appending(components: $0, "settings", "billing") }
+        if kind == .neon {
+            return organization.map { URL(string: "https://console.neon.tech/app")!.appending(components: $0, "billing") }
+        }
+        return organization.map { URL(string: "https://github.com/organizations")!.appending(components: $0, "settings", "billing") }
     }
 
     var accountName: String {

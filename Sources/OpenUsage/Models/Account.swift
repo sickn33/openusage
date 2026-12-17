@@ -5,6 +5,7 @@ enum ProviderAuthMethod: Sendable, Hashable {
     case oauth
     case apiKey(keyPage: URL)
     case organizationToken
+    case neonCLI
 }
 
 enum ProviderKind: String, Codable, CaseIterable, Sendable {
@@ -23,6 +24,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case zai
     case atlascloud
     case bf16
+    case neon
 
     var refreshesAutomatically: Bool { self != .antigravity }
 
@@ -43,6 +45,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .zai: "Z.ai"
         case .atlascloud: "Atlas Cloud"
         case .bf16: "bf16.ai"
+        case .neon: "Neon AI Gateway"
         }
     }
 
@@ -89,6 +92,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .openrouter: [.init(label: "Status Page", url: URL(string: "https://status.openrouter.ai/")!),
                            .init(label: "Usage Dashboard", url: URL(string: "https://openrouter.ai/activity")!),
                            .init(label: "Credits", url: URL(string: "https://openrouter.ai/settings/credits")!)]
+        case .neon: []
         case .bf16: [.init(label: "Usage Dashboard", url: URL(string: "https://bf16.ai/dashboard/credits")!)]
         case .atlascloud: [.init(label: "Usage Dashboard", url: URL(string: "https://www.atlascloud.ai/console/usage-history")!),
                            .init(label: "Coding Plan", url: URL(string: "https://www.atlascloud.ai/console/coding-plan")!)]
@@ -104,6 +108,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .ollama: [.apiKey(keyPage: URL(string: "https://ollama.com/settings/keys")!)]
         case .opencodeGo: [.oauth, .apiKey(keyPage: URL(string: "https://opencode.ai/console")!)]
         case .openrouter: [.apiKey(keyPage: URL(string: "https://openrouter.ai/settings/management-keys")!)]
+        case .neon: [.neonCLI]
         case .bf16: [.apiKey(keyPage: URL(string: "https://bf16.ai/dashboard/keys")!)]
         case .atlascloud: [.apiKey(keyPage: URL(string: "https://www.atlascloud.ai/console/api-keys")!)]
         case .zai: [.apiKey(keyPage: URL(string: "https://z.ai/manage-apikey/apikey-list")!)]
@@ -115,8 +120,7 @@ struct Account: Codable, Identifiable, Hashable, Sendable {
     let id: UUID
     let kind: ProviderKind
     var label: String
-    /// A Copilot organization account carries the login whose billing its token reads; every other
-    /// account has none.
+    /// The Copilot organization login or Neon organization ID used for billing.
     let organization: String?
     /// A Copilot account signed in on GitHub Enterprise Cloud carries its GHE.com domain; a github.com
     /// account, like every other account, has none.
@@ -129,7 +133,7 @@ struct Account: Codable, Identifiable, Hashable, Sendable {
 
     /// Sign In Again always uses the Console for OpenCode, even when the saved credential is a Go key.
     var authMethod: ProviderAuthMethod {
-        organization != nil ? .organizationToken : kind.authMethods[0]
+        kind == .copilot && organization != nil ? .organizationToken : kind.authMethods[0]
     }
 
     var cardID: String {
@@ -175,12 +179,13 @@ enum AccountCredential: Codable, Sendable, Equatable {
     case oauth(OAuthTokens)
     case apiKey(String)
     case antigravity(AntigravityProfile)
+    case neonCLI
 
     var signInIdentity: String? {
         switch self {
         case .oauth(let tokens): tokens.extras[OAuthTokens.identityKey]
         case .antigravity(let profile): profile.email?.lowercased()
-        case .apiKey: nil
+        case .apiKey, .neonCLI: nil
         }
     }
 

@@ -123,7 +123,7 @@ extension Provider {
                 metric("budget", "Budget", limit: 100),
                 metric("freeRequests", "Free Requests", kind: .count, limit: 50)
             ]
-        case .bf16:
+        case .bf16, .neon:
             [metric("balance", "Balance", valueWord: "left",
                     export: .init("balance", kind: .balance, unit: "usd", source: .value(kind: .dollars)))]
         case .atlascloud:

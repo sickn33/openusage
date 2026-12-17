@@ -720,6 +720,16 @@
         }
       }
     },
+    "Check the openusage Neon CLI profile and organization billing access." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查 openusage Neon CLI 配置文件和组织的账单访问权限。"
+          }
+        }
+      }
+    },
     "Choose Refresh or press ⌘R." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1260,6 +1270,16 @@
         }
       }
     },
+    "Enter the Neon organization ID starting with org-." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入以 org- 开头的 Neon 组织 ID。"
+          }
+        }
+      }
+    },
     "Enter the hub’s address, like https://hub.example.com or http://192.168.1.20:8317." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1276,6 +1296,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "输入 Hub 的管理密钥。"
+          }
+        }
+      }
+    },
+    "Enter the organization ID for the openusage Neon CLI profile." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入 openusage Neon CLI 配置文件对应的组织 ID。"
           }
         }
       }
@@ -3458,6 +3488,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenUsage 无法解析 CLIProxyAPI Hub（%@）返回的登录列表。"
+          }
+        }
+      }
+    },
+    "The Neon CLI profile stays signed in on this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neon CLI 配置文件将在此 Mac 上保持登录状态。"
           }
         }
       }
