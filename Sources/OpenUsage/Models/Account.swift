@@ -22,6 +22,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case openrouter
     case zai
     case atlascloud
+    case bf16
 
     var refreshesAutomatically: Bool { self != .antigravity }
 
@@ -41,6 +42,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .openrouter: "OpenRouter"
         case .zai: "Z.ai"
         case .atlascloud: "Atlas Cloud"
+        case .bf16: "bf16.ai"
         }
     }
 
@@ -87,6 +89,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .openrouter: [.init(label: "Status Page", url: URL(string: "https://status.openrouter.ai/")!),
                            .init(label: "Usage Dashboard", url: URL(string: "https://openrouter.ai/activity")!),
                            .init(label: "Credits", url: URL(string: "https://openrouter.ai/settings/credits")!)]
+        case .bf16: [.init(label: "Usage Dashboard", url: URL(string: "https://bf16.ai/dashboard/credits")!)]
         case .atlascloud: [.init(label: "Usage Dashboard", url: URL(string: "https://www.atlascloud.ai/console/usage-history")!),
                            .init(label: "Coding Plan", url: URL(string: "https://www.atlascloud.ai/console/coding-plan")!)]
         case .zai: [.init(label: "Usage Dashboard", url: URL(string: "https://z.ai/manage-apikey/coding-plan/personal/my-plan")!),
@@ -101,6 +104,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .ollama: [.apiKey(keyPage: URL(string: "https://ollama.com/settings/keys")!)]
         case .opencodeGo: [.oauth, .apiKey(keyPage: URL(string: "https://opencode.ai/console")!)]
         case .openrouter: [.apiKey(keyPage: URL(string: "https://openrouter.ai/settings/management-keys")!)]
+        case .bf16: [.apiKey(keyPage: URL(string: "https://bf16.ai/dashboard/keys")!)]
         case .atlascloud: [.apiKey(keyPage: URL(string: "https://www.atlascloud.ai/console/api-keys")!)]
         case .zai: [.apiKey(keyPage: URL(string: "https://z.ai/manage-apikey/apikey-list")!)]
         }

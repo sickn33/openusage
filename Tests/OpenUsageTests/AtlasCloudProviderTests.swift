@@ -13,7 +13,7 @@ final class AtlasCloudProviderTests: XCTestCase {
             guard case .provider(let kind) = choice else { return nil }
             return kind
         }
-        XCTAssertEqual(choices, upstream + [.atlascloud])
+        XCTAssertEqual(choices, upstream + [.atlascloud, .bf16])
         let method = try XCTUnwrap(ProviderKind.atlascloud.authMethods.first)
         XCTAssertTrue(ProviderLoginCatalog.login(for: .atlascloud, method: method, organization: "", domain: .github) is APIKeyLogin)
     }

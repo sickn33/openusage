@@ -180,6 +180,7 @@ final class AccountProviderRuntime: ProviderRuntime {
             case .opencodeGo: try await refreshOpenCode(credential)
             case .openrouter: try await refreshOpenRouter(credential)
             case .zai: try await refreshZAI(credential)
+            case .bf16: try await refreshBF16(credential)
             case .atlascloud: try await refreshAtlasCloud(credential)
             }
         } catch ProviderError.signInExpired {

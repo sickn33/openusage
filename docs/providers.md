@@ -22,6 +22,7 @@ How each provider signs in and what its card shows.
 | OpenCode | Device code (OpenCode Console) or Go API key | Session, Weekly, Monthly |
 | OpenRouter | Management API key, or a standard API key | Balance, Today, Yesterday, This Week, This Month, Prior 30 Days, Key Limit, Budget, Free Requests |
 | Z.ai | API key | Session, Weekly, Web Searches, Limit Resets |
+| bf16.ai | API key | Balance |
 | Atlas Cloud | Model API key | Balance, Today, Yesterday, Last 30 Days, Requests |
 
 ## What you grant
@@ -250,6 +251,12 @@ report. The account's right-click menu starts with the reason.
 - **Rate limited** and HTTP errors clear on a later refresh. See [Refreshing](refreshing.md).
 - Accounts from a CLIProxyAPI hub have their own messages. See
   [CLIProxyAPI hubs](cliproxyapi.md#when-something-goes-wrong).
+
+## bf16.ai
+
+Choose bf16.ai in Add Account and paste a [bf16.ai API key](https://bf16.ai/dashboard/keys).
+Balance shows the USD balance returned by [GET /v1/me](https://bf16.ai/docs).
+Refreshing this account does not run inference.
 
 ## Atlas Cloud
 

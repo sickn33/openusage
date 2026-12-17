@@ -108,6 +108,7 @@ account's right-click menu.
 | Ollama | `ollama` | `session`, `weekly`, `monthly`, `purchasedCredits` |
 | OpenCode | `opencode` | `session`, `weekly`, `monthly` |
 | OpenRouter | `openrouter` | `balance`, `keyLimit` |
+| bf16.ai | `bf16` | `balance` |
 | Atlas Cloud | `atlascloud` | `balance` |
 | Z.ai | `zai` | `session`, `weekly`, `webSearches`, `rateLimitResets` |
 

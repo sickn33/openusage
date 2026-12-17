@@ -258,7 +258,7 @@ enum ProviderLoginCatalog {
         case .grok: GrokLogin()
         case .muse: MuseLogin()
         case .opencodeGo where method == .oauth: OpenCodeLogin()
-        case .ollama, .opencodeGo, .openrouter, .zai, .atlascloud: APIKeyLogin(kind: kind)
+        case .ollama, .opencodeGo, .openrouter, .zai, .atlascloud, .bf16: APIKeyLogin(kind: kind)
         }
     }
 }
