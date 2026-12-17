@@ -7,26 +7,21 @@ extension AccountProviderRuntime {
                                           headers: ["Accept": "application/json"])
         try ProviderError.requireSuccess(response, kind: .bf16)
         guard let account = try? JSONDecoder().decode(BF16Account.self, from: response.body),
-              account.balance.isFinite else { throw ProviderError.invalidResponse }
+              account.balance.availableUSD.isFinite else { throw ProviderError.invalidResponse }
         return ProviderUsage(lines: [
-            .values(label: "Balance", values: [MetricValue(number: account.balance, kind: .dollars)])
+            .values(label: "Balance", values: [MetricValue(number: account.balance.availableUSD, kind: .dollars)])
         ])
     }
 }
 
 private struct BF16Account: Decodable {
-    let balance: Double
+    let balance: Balance
 
-    init(from decoder: Decoder) throws {
-        let data = try decoder.container(keyedBy: CodingKeys.self)
-        if let number = try? data.decode(Double.self, forKey: .balance) {
-            balance = number
-        } else {
-            let text = try data.decode(String.self, forKey: .balance)
-            guard let amount = Double(text) else { throw ProviderError.invalidResponse }
-            balance = amount
+    struct Balance: Decodable {
+        let availableUSD: Double
+
+        private enum CodingKeys: String, CodingKey {
+            case availableUSD = "available_usd"
         }
     }
-
-    private enum CodingKeys: CodingKey { case balance }
 }
