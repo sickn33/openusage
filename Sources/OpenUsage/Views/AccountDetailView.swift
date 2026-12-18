@@ -42,7 +42,8 @@ struct AccountDetailView: View {
                             title: "Remove Account…",
                             question: String(localized: "Remove \(provider.fullName)?"),
                             confirmation: "Remove Account",
-                            message: provider.kind == .neon ? "The Neon CLI profile stays signed in on this Mac."
+                            message: provider.kind == .leaflow ? "The Leaflow CLI stays signed in on this Mac."
+                                : provider.kind == .neon ? "The Neon CLI profile stays signed in on this Mac."
                                 : "Its sign-in is deleted from this Mac. You can add the account again at any time.",
                             remove: removeAccount
                         )
@@ -110,7 +111,7 @@ struct AccountDetailView: View {
     private func replacedField(_ account: Account) -> String? {
         switch account.authMethod {
         case .apiKey: String(localized: "API Key")
-        case .neonCLI: nil
+        case .neonCLI, .leaflowCLI: nil
         case .organizationToken: String(localized: "Token")
         case .oauth where keyAccountID == account.cardID: String(localized: "API Key")
         case .oauth: nil

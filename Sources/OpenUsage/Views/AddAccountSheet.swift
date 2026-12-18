@@ -19,7 +19,7 @@ struct AddAccountSheet: View {
                 case .oauth where flow.isEnteringDomain: GitHubDomainStep(flow: flow, provider: provider, cancel: { flow.back() })
                 case .oauth: BrowserSignInStep(flow: flow, provider: provider, cancel: { flow.isSigningInAgain ? dismiss() : flow.back() })
                 case .apiKey(let keyPage): APIKeyStep(flow: flow, provider: provider, keyPage: keyPage, cancel: { flow.back() })
-                case .neonCLI, .organizationToken: OrganizationTokenStep(flow: flow, provider: provider, cancel: { flow.back() })
+                case .leaflowCLI, .neonCLI, .organizationToken: OrganizationTokenStep(flow: flow, provider: provider, cancel: { flow.back() })
                 }
             } else {
                 ProviderChoiceStep(flow: flow, cancel: { dismiss() })
@@ -92,7 +92,7 @@ private struct MethodChoiceStep: View {
             case .oauth where provider == .copilot: Text("Sign In with GitHub")
             case .oauth: Text("Sign In with \(provider.displayName)")
             case .apiKey: Text("Use an API Key")
-            case .neonCLI, .organizationToken: Text("Organization Billing")
+            case .leaflowCLI, .neonCLI, .organizationToken: Text("Organization Billing")
             }
         }
         CancelRow(cancel: cancel)
@@ -328,20 +328,25 @@ private struct OrganizationTokenStep: View {
         SheetHeader(
             provider: provider,
             title: String(localized: "Add \(provider.displayName)"),
-            message: provider == .neon ? String(localized: "Enter the organization ID for the openusage Neon CLI profile.")
+            message: provider == .leaflow ? String(localized: "Enter the key ID from the Leaflow console URL. Keep the secret key private.")
+                : provider == .neon ? String(localized: "Enter the organization ID for the openusage Neon CLI profile.")
                 : String(localized: "Enter your organization and a token that can read its billing. It’s stored in your Keychain.")
         )
         Form {
             Section {
-                TextField("Organization", text: $flow.organization, prompt: Text("Required"))
+                TextField(text: $flow.organization, prompt: Text("Required")) {
+                    if provider == .leaflow { Text("Key ID") } else { Text("Organization") }
+                }
                     .onSubmit { flow.addKey() }
-                if provider != .neon {
+                if provider != .neon && provider != .leaflow {
                     SecureField("Token", text: $flow.apiKey, prompt: Text("Required"))
                         .onSubmit { flow.addKey() }
                 }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    if provider == .neon {
+                    if provider == .leaflow {
+                        Link("API Keys", destination: URL(string: "https://console.leaflow.net/products/canopy/keys")!)
+                    } else if provider == .neon {
                         Link("Organization Billing", destination: URL(string: "https://console.neon.tech/app")!)
                     } else {
                         Text("Shows your organization’s Copilot credits and spend. Use a personal access token from an organization owner or billing manager: fine-grained, with Organization permissions → Administration → Read-only.")

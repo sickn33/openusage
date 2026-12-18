@@ -18,7 +18,10 @@ struct PopoverFooter: View {
                     footerIdentity
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if popover.dashboardTab == .allUsage {
-                        if !layout.displayGroups.isEmpty { customizeButton }
+                        if !layout.registry.providers.isEmpty && !popover.isCustomizingMenuBar {
+                            visibilityButton
+                        }
+                        if !layout.displayGroups.isEmpty && !popover.isEditingVisibility { customizeButton }
                     } else if liveBoard.hasRows {
                         copyPriorityButton
                     }
@@ -77,6 +80,28 @@ struct PopoverFooter: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Copy Priority Screenshot")
+    }
+
+    private var visibilityButton: some View {
+        Button { popover.isEditingVisibility.toggle() } label: {
+            if popover.isEditingVisibility {
+                Text("Done")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .frame(height: 26)
+                    .background(Color.accentColor, in: Capsule())
+            } else {
+                Image(systemName: "eye")
+                    .font(.system(size: 13, weight: .medium))
+                    .frame(width: 26, height: 26)
+                    .background(Theme.controlFill, in: Circle())
+                    .contentShape(Circle())
+            }
+        }
+        .buttonStyle(.plain)
+        .help(popover.isEditingVisibility ? Text("Done") : Text("Choose Metrics"))
+        .accessibilityLabel(popover.isEditingVisibility ? Text("Done") : Text("Choose Metrics"))
     }
 
     private var customizeButton: some View {

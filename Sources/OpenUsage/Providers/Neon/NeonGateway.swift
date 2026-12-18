@@ -44,27 +44,9 @@ enum NeonGateway {
     private static func read(_ route: String) throws -> Data {
         let home = FileManager.default.homeDirectoryForCurrentUser
         let root = home.appending(path: ".local/share/openusage-neon")
-        let process = Process()
-        process.executableURL = root.appending(path: "node_modules/.bin/neon")
-        process.currentDirectoryURL = root
-        process.arguments = ["api", route, "--profile", "openusage", "--config-dir",
-                             root.appending(path: "config").path, "--output", "json"]
-        process.environment = ["HOME": home.path, "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
-                               "CI": "1", "NO_COLOR": "1", "NEON_CLI_TELEMETRY_DISABLED": "1"]
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardInput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
+        let arguments = ["api", route, "--profile", "openusage", "--config-dir",
+                         root.appending(path: "config").path, "--output", "json"]
         let failure = ProviderError.unavailable("Check the openusage Neon CLI profile and organization billing access.")
-        do { try process.run() } catch { throw failure }
-        let deadline = DispatchWorkItem {
-            if process.isRunning { process.terminate() }
-        }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 30, execute: deadline)
-        defer { deadline.cancel() }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        guard process.terminationStatus == 0 else { throw failure }
-        return data
+        return try BillingCLI.read(root: root, executable: "node_modules/.bin/neon", arguments: arguments, failure: failure)
     }
 }

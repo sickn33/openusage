@@ -128,6 +128,7 @@ final class AccountProviderRuntime: ProviderRuntime {
 
     func loadCredential() async throws -> AccountCredential {
         if account.kind == .neon { return .neonCLI }
+        if account.kind == .leaflow { return .leaflowCLI }
         if account.kind == .antigravity {
             guard let profile = account.antigravityProfile else { throw refusedCredential }
             return .antigravity(profile)
@@ -157,7 +158,7 @@ final class AccountProviderRuntime: ProviderRuntime {
         switch account.authMethod {
         case .oauth: return .signInExpired(account.kind)
         case .apiKey: return rejectedAPIKey
-        case .neonCLI: return .signInExpired(.neon)
+        case .leaflowCLI, .neonCLI: return .signInExpired(.neon)
         case .organizationToken: return .keyRejected("GitHub rejected the token.")
         }
     }
@@ -182,6 +183,7 @@ final class AccountProviderRuntime: ProviderRuntime {
             case .opencodeGo: try await refreshOpenCode(credential)
             case .openrouter: try await refreshOpenRouter(credential)
             case .zai: try await refreshZAI(credential)
+            case .leaflow: try await LeaflowGateway.usage(account.organization)
             case .neon: try await NeonGateway.usage(account.organization)
             case .bf16: try await refreshBF16(credential)
             case .atlascloud: try await refreshAtlasCloud(credential)

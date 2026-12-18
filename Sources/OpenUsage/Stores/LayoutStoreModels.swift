@@ -8,6 +8,8 @@ struct ProviderMetrics: Identifiable {
 }
 
 struct LayoutState: Codable, Equatable {
+    // Missing in older layouts. Only explicit All Usage choices override the shared defaults.
+    var allUsageVisibility: [String: Bool]?
     var hiddenMetricIDs: Set<String> = []
     /// An absent account follows its defaults. An empty set is a deliberate choice.
     var menuBarSelections: [String: Set<String>] = [:]

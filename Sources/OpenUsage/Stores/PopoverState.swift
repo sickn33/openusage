@@ -55,6 +55,7 @@ final class PopoverState {
             // DashboardView reads these on its very next render to slide in from the screen being left.
             screenSlideFrom = oldValue
             screenSlideID += 1
+            isEditingVisibility = false
             isCustomizingMenuBar = false
             if screen != .accounts {
                 customizeProviderID = nil
@@ -78,9 +79,10 @@ final class PopoverState {
     var signingInAgainProviderID: String?
     var dashboardTab = DashboardTab.priority {
         didSet {
-            if dashboardTab != .allUsage { isCustomizingMenuBar = false }
+            if dashboardTab != .allUsage { isCustomizingMenuBar = false; isEditingVisibility = false }
         }
     }
+    var isEditingVisibility = false
     var isCustomizingMenuBar = false
 
     var settingsTab = SettingsTab.general
@@ -95,6 +97,7 @@ final class PopoverState {
 
     @discardableResult
     func back() -> Bool {
+        if isEditingVisibility { isEditingVisibility = false; return true }
         if isCustomizingMenuBar {
             isCustomizingMenuBar = false
             return true
@@ -125,6 +128,7 @@ final class PopoverState {
     }
 
     func showDashboard(on tab: DashboardTab) {
+        isEditingVisibility = false
         isCustomizingMenuBar = false
         dashboardTab = tab
         withAnimation(Motion.modeSwitch) { screen = .dashboard }
@@ -136,6 +140,7 @@ final class PopoverState {
     }
 
     func reset() {
+        isEditingVisibility = false
         isCustomizingMenuBar = false
         if screen != .dashboard { screen = .dashboard }
         settingsTab = .general

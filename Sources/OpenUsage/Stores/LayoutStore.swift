@@ -39,6 +39,7 @@ final class LayoutStore {
         }
 
         let unifiedIDs = Set(registry.providers.map { DashboardAccount.unifiedID(for: $0.kind) })
+        saved.allUsageVisibility = saved.allUsageVisibility?.filter { registry.descriptor(id: $0.key) != nil }
         saved.hiddenMetricIDs = saved.hiddenMetricIDs.filter { registry.descriptor(id: $0) != nil }
         saved.menuBarSelections = saved.menuBarSelections.filter { registry.provider(id: $0.key) != nil }.mapValues { ids in
             ids.filter { registry.descriptor(id: $0) != nil }
@@ -84,6 +85,7 @@ final class LayoutStore {
     func setMetrics(_ descriptorIDs: [String], shown: Bool) -> Bool {
         let ids = descriptorIDs.filter { registry.descriptor(id: $0) != nil }
         return edit { next in
+            for id in ids { next.allUsageVisibility?.removeValue(forKey: id) }
             if shown {
                 next.hiddenMetricIDs.subtract(ids)
             } else {

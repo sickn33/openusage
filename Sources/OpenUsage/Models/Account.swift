@@ -6,6 +6,7 @@ enum ProviderAuthMethod: Sendable, Hashable {
     case apiKey(keyPage: URL)
     case organizationToken
     case neonCLI
+    case leaflowCLI
 }
 
 enum ProviderKind: String, Codable, CaseIterable, Sendable {
@@ -25,6 +26,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case atlascloud
     case bf16
     case neon
+    case leaflow
 
     var refreshesAutomatically: Bool { self != .antigravity }
 
@@ -46,6 +48,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .atlascloud: "Atlas Cloud"
         case .bf16: "bf16.ai"
         case .neon: "Neon AI Gateway"
+        case .leaflow: "Leaflow"
         }
     }
 
@@ -93,6 +96,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
                            .init(label: "Usage Dashboard", url: URL(string: "https://openrouter.ai/activity")!),
                            .init(label: "Credits", url: URL(string: "https://openrouter.ai/settings/credits")!)]
         case .neon: []
+        case .leaflow: [.init(label: "API Keys", url: URL(string: "https://console.leaflow.net/products/canopy/keys")!)]
         case .bf16: [.init(label: "Usage Dashboard", url: URL(string: "https://bf16.ai/dashboard/credits")!)]
         case .atlascloud: [.init(label: "Usage Dashboard", url: URL(string: "https://www.atlascloud.ai/console/usage-history")!),
                            .init(label: "Coding Plan", url: URL(string: "https://www.atlascloud.ai/console/coding-plan")!)]
@@ -109,6 +113,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .opencodeGo: [.oauth, .apiKey(keyPage: URL(string: "https://opencode.ai/console")!)]
         case .openrouter: [.apiKey(keyPage: URL(string: "https://openrouter.ai/settings/management-keys")!)]
         case .neon: [.neonCLI]
+        case .leaflow: [.leaflowCLI]
         case .bf16: [.apiKey(keyPage: URL(string: "https://bf16.ai/dashboard/keys")!)]
         case .atlascloud: [.apiKey(keyPage: URL(string: "https://www.atlascloud.ai/console/api-keys")!)]
         case .zai: [.apiKey(keyPage: URL(string: "https://z.ai/manage-apikey/apikey-list")!)]
@@ -120,7 +125,7 @@ struct Account: Codable, Identifiable, Hashable, Sendable {
     let id: UUID
     let kind: ProviderKind
     var label: String
-    /// The Copilot organization login or Neon organization ID used for billing.
+    /// Copilot login, Neon organization ID, or Leaflow key resource ID (never the key secret).
     let organization: String?
     /// A Copilot account signed in on GitHub Enterprise Cloud carries its GHE.com domain; a github.com
     /// account, like every other account, has none.
@@ -180,12 +185,13 @@ enum AccountCredential: Codable, Sendable, Equatable {
     case apiKey(String)
     case antigravity(AntigravityProfile)
     case neonCLI
+    case leaflowCLI
 
     var signInIdentity: String? {
         switch self {
         case .oauth(let tokens): tokens.extras[OAuthTokens.identityKey]
         case .antigravity(let profile): profile.email?.lowercased()
-        case .apiKey, .neonCLI: nil
+        case .apiKey, .neonCLI, .leaflowCLI: nil
         }
     }
 

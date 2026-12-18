@@ -108,10 +108,15 @@ Hover over the warning or the clock, or right-click the account, to see why.
 
 ## Hiding metrics
 
-A new account shows every metric with data. Turn off a metric on its account page, or right-click
-it on the dashboard and choose **Hide**, to remove it from All Usage, Priority, the menu bar, and
-notifications. Turning it back on restores its previous menu bar selection. To remove it
-from just the menu bar, click **Customize** and uncheck it.
+In **All Usage**, click the eye beside **Customize**. Switch individual metrics on or off
+for each account, or use **Show All** and **Hide All**. Click **Done** to return. The eye
+remains available even when every reading is hidden. Right-clicking a row in All Usage
+and choosing **Hide** has the same effect as turning off its switch. These preferences
+survive restarts and leave Priority, notifications and menu bar selections unchanged.
+
+Use **Accounts** for shared visibility settings. Changing a switch there resets the
+All Usage override for that metric. To remove a reading from just the menu bar, click
+**Customize** and uncheck it.
 
 ## Right-click menus
 

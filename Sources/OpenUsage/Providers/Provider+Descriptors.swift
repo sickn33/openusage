@@ -123,6 +123,9 @@ extension Provider {
                 metric("budget", "Budget", limit: 100),
                 metric("freeRequests", "Free Requests", kind: .count, limit: 50)
             ]
+        case .leaflow:
+            [metric("budget", "Key Budget", valueWord: "left",
+                    export: .init("budget", kind: .balance, unit: "usd", source: .value(kind: .dollars)))]
         case .bf16, .neon:
             [metric("balance", "Balance", valueWord: "left",
                     export: .init("balance", kind: .balance, unit: "usd", source: .value(kind: .dollars)))]

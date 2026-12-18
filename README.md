@@ -45,6 +45,7 @@ The app updates itself with signed, notarized [Sparkle](docs/updates.md) updates
 - **[Ollama](docs/providers.md#ollama)**: session, weekly, monthly, extra usage, daily usage and tokens
 - **[OpenCode](docs/providers.md#opencode)**: session, weekly, monthly via Console sign-in or a Go API key
 - **[OpenRouter](docs/providers.md#openrouter)**: balance, spend, key limit, budget
+- **[Leaflow](docs/providers.md#leaflow)**: remaining Canopy key budget in USD
 - **[Neon AI Gateway](docs/providers.md#neon-ai-gateway)**: prepaid organization balance in USD
 - **[bf16.ai](docs/providers.md#bf16ai)**: available balance in USD
 - **[Atlas Cloud](docs/providers.md#atlas-cloud)**: account balance, spend and tokens by model, request count
@@ -65,7 +66,7 @@ files, or logs. See [Accounts](docs/accounts.md). Coming from 0.7.x? See
 - **Priority.** What's running low, what's used up, and which accounts need you.
 - **All Usage.** Every account and limit in one place, with resets, your pace, and an optional mark
   where an even pace would be.
-- **Your layout.** Drag providers, accounts, and readings into order. Hide anything you don’t track.
+- **Your layout.** Drag providers, accounts, and readings into order. Use the eye in All Usage to show or hide individual readings for each account.
 - **Unify multiple accounts.** Show your Claude or ChatGPT accounts as one card, with one bar per limit.
 - **Rate-limit resets.** See and spend Claude, ChatGPT, and Z.ai resets.
 - **Share.** Copy a picture of your usage to the clipboard.

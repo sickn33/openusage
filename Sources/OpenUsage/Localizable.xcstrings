@@ -720,12 +720,32 @@
         }
       }
     },
+    "Check the Leaflow CLI login, project and key ID." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查 Leaflow CLI 登录状态、项目和密钥 ID。"
+          }
+        }
+      }
+    },
     "Check the openusage Neon CLI profile and organization billing access." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "请检查 openusage Neon CLI 配置文件和组织的账单访问权限。"
+          }
+        }
+      }
+    },
+    "Choose Metrics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择指标"
           }
         }
       }
@@ -1300,6 +1320,16 @@
         }
       }
     },
+    "Enter the key ID from the Leaflow console URL. Keep the secret key private." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入 Leaflow 控制台网址中的密钥 ID。请勿泄露密钥。"
+          }
+        }
+      }
+    },
     "Enter the organization ID for the openusage Neon CLI profile." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1576,6 +1606,16 @@
         }
       }
     },
+    "Hide All" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部隐藏"
+          }
+        }
+      }
+    },
     "Hide usage and account names from screen recordings" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1676,6 +1716,26 @@
         }
       }
     },
+    "Key Budget" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥预算"
+          }
+        }
+      }
+    },
+    "Key ID" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥 ID"
+          }
+        }
+      }
+    },
     "Key Limit" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1712,6 +1772,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登录时启动"
+          }
+        }
+      }
+    },
+    "Leaflow did not report a remaining USD key budget." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaflow 未返回密钥的剩余美元预算。"
           }
         }
       }
@@ -3036,6 +3106,16 @@
         }
       }
     },
+    "Show All" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部显示"
+          }
+        }
+      }
+    },
     "Show Priority Only" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3488,6 +3568,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenUsage 无法解析 CLIProxyAPI Hub（%@）返回的登录列表。"
+          }
+        }
+      }
+    },
+    "The Leaflow CLI stays signed in on this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaflow CLI 将在此 Mac 上保持登录状态。"
           }
         }
       }

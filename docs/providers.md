@@ -22,6 +22,7 @@ How each provider signs in and what its card shows.
 | OpenCode | Device code (OpenCode Console) or Go API key | Session, Weekly, Monthly |
 | OpenRouter | Management API key, or a standard API key | Balance, Today, Yesterday, This Week, This Month, Prior 30 Days, Key Limit, Budget, Free Requests |
 | Z.ai | API key | Session, Weekly, Web Searches, Limit Resets |
+| Leaflow | Leaflow CLI and key ID | Key Budget |
 | Neon AI Gateway | Neon CLI profile and organization ID | Balance |
 | bf16.ai | API key | Balance |
 | Atlas Cloud | Model API key | Balance, Today, Yesterday, Last 30 Days, Requests |
@@ -252,6 +253,28 @@ report. The account's right-click menu starts with the reason.
 - **Rate limited** and HTTP errors clear on a later refresh. See [Refreshing](refreshing.md).
 - Accounts from a CLIProxyAPI hub have their own messages. See
   [CLIProxyAPI hubs](cliproxyapi.md#when-something-goes-wrong).
+
+## Leaflow
+
+Key Budget shows the USD amount remaining on the Canopy key's total spending cap, including
+the effect of pending reservations. The project may have a different credit balance.
+No model is called. A missing limit or unavailable reservation data leaves the reading unavailable.
+
+Install the [Leaflow CLI](https://github.com/LeaflowNET/leaflow) as
+`~/.local/share/openusage-leaflow/leaflow` and authorize a dedicated configuration.
+
+```sh
+root="$HOME/.local/share/openusage-leaflow"
+umask 077
+test -e "$root/config.yaml" || echo '{}' > "$root/config.yaml"
+"$root/leaflow" login --config "$root/config.yaml"
+"$root/leaflow" project list --config "$root/config.yaml"
+"$root/leaflow" project use PROJECT_ID --config "$root/config.yaml"
+```
+
+Open [API Keys](https://console.leaflow.net/products/canopy/keys), select the key, then
+paste the UUID at the end of its console URL into Add Account → Leaflow. Keep the key
+secret private. Removing the account leaves the CLI session available to other keys.
 
 ## Neon AI Gateway
 

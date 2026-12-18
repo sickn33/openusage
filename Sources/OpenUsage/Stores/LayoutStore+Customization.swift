@@ -11,9 +11,26 @@ extension LayoutStore {
         orderedProviderIDs().compactMap { registry.provider(id: $0) }
     }
 
-    var displayGroups: [ProviderMetrics] {
+    func shownInAllUsage(_ id: String) -> Bool {
+        state.allUsageVisibility?[id] ?? isMetricShown(id)
+    }
+
+    func setAllUsage(_ ids: [String], shown: Bool) {
+        _ = edit { next in
+            var overrides = next.allUsageVisibility ?? [:]
+            for id in ids where registry.descriptor(id: id) != nil {
+                overrides[id] = shown == isMetricShown(id) ? nil : shown
+            }
+            next.allUsageVisibility = overrides.isEmpty ? nil : overrides
+        }
+    }
+
+    var allUsageGroups: [ProviderMetrics] { groups(showing: shownInAllUsage) }
+    var displayGroups: [ProviderMetrics] { groups(showing: isMetricShown) }
+
+    private func groups(showing visible: (String) -> Bool) -> [ProviderMetrics] {
         orderedProviders().compactMap { provider in
-            let metrics = orderedSupportedMetrics(for: provider.id).filter { isMetricShown($0.id) }
+            let metrics = orderedSupportedMetrics(for: provider.id).filter { visible($0.id) }
             return metrics.isEmpty ? nil : ProviderMetrics(
                 provider: provider, metrics: metrics, unifiesAccounts: unifiesAccounts(of: provider.kind),
                 unifiedOrder: state.metricOrderByProvider[DashboardAccount.unifiedID(for: provider.kind)] ?? []

@@ -74,7 +74,7 @@ final class AddAccountFlow {
     }
 
     var canAddKey: Bool {
-        if method == .neonCLI { return !organization.trimmed.isEmpty && !isWorking }
+        if method == .neonCLI || method == .leaflowCLI { return !organization.trimmed.isEmpty && !isWorking }
         return !apiKey.trimmed.isEmpty && !isWorking && (method != .organizationToken || !organization.trimmed.isEmpty)
     }
     var canConnectHub: Bool { !hubURL.trimmed.isEmpty && !apiKey.trimmed.isEmpty && !isWorking }
@@ -204,7 +204,7 @@ final class AddAccountFlow {
         prompt = nil
         errorMessage = nil
         isWorking = true
-        let organization = method == .organizationToken || method == .neonCLI ? self.organization.trimmed : nil
+        let organization = method == .organizationToken || method == .neonCLI || method == .leaflowCLI ? self.organization.trimmed : nil
         let gitHubDomain = gitHubDomain
         let login = login(kind, method, organization ?? "", gitHubDomain ?? .github)
         task = Task {

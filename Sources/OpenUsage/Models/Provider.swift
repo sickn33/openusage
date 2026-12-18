@@ -28,6 +28,7 @@ struct Provider: Identifiable, Hashable {
     var links: [ProviderLink] { kind.links }
 
     var organizationBillingPage: URL? {
+        if kind == .leaflow { return nil }
         if kind == .neon {
             return organization.map { URL(string: "https://console.neon.tech/app")!.appending(components: $0, "billing") }
         }

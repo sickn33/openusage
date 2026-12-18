@@ -50,6 +50,7 @@ struct DashboardContentView: View {
         } action: { _, offset in
             scrollOffset = offset
         }
+        .onChange(of: popover.isEditingVisibility) { scrollPosition.scrollTo(edge: .top) }
         .onChange(of: popover.dashboardTab) { scrollPosition.scrollTo(edge: .top) }
     }
 
@@ -57,7 +58,13 @@ struct DashboardContentView: View {
     private var widgetContent: some View {
         if layout.registry.providers.isEmpty {
             EmptyDashboardView { popover.isAddingAccount = true }
-        } else if layout.displayGroups.isEmpty {
+        } else if popover.isEditingVisibility {
+            AllUsageVisibilityView()
+        } else if popover.dashboardTab == .allUsage && !popover.isCustomizingMenuBar && layout.allUsageGroups.isEmpty {
+            Button("Choose Metrics") { popover.isEditingVisibility = true }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 22)
+        } else if popover.dashboardTab == .priority && layout.displayGroups.isEmpty {
             Text("Every metric is hidden. Turn them back on in Accounts.")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)

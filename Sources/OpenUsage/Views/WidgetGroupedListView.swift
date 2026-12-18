@@ -33,7 +33,7 @@ struct WidgetGroupedListView: View {
     }
 
     private func liveFamilies() -> [DashboardFamily] {
-        editingMenuBar ? dataStore.menuBarFamilies(using: layout) : dataStore.families(in: layout.displayGroups)
+        editingMenuBar ? dataStore.menuBarFamilies(using: layout) : dataStore.families(in: layout.allUsageGroups)
     }
 
     private func plans(for family: DashboardFamily) -> [String: String] {
@@ -182,7 +182,7 @@ struct WidgetGroupedListView: View {
         case .showInMenuBar(let ids, let shown):
             layout.setMenuBar(ids, shown: shown, in: liveFamilies().flatMap(\.accounts))
         case .hide(let metricIDs):
-            layout.setMetrics(metricIDs, shown: false)
+            layout.setAllUsage(metricIDs, shown: false)
         case .unifyAccounts(let kind, let unifies):
             withAnimation(Motion.spring) { _ = layout.setUnifiesAccounts(unifies, of: kind) }
         }
